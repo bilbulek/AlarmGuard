@@ -5,6 +5,7 @@ on:
     paths:
       - 'AlarmGuard-v1.0-Android-source.zip'
       - '.github/workflows/build-android.yml'
+      - 'patches/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +25,8 @@ jobs:
           test -f AlarmGuard-v1.0-Android-source.zip || { echo "::error::Upload AlarmGuard-v1.0-Android-source.zip to the repository root first."; exit 1; }
           unzip -q AlarmGuard-v1.0-Android-source.zip
           test -f AlarmGuard-v1.0/app/build.gradle
+      - name: Apply V1.1 feature changes
+        run: python3 patches/v1_1.py
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -49,12 +52,12 @@ jobs:
         run: |
           set -o pipefail
           gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee build-log.txt
-          cp app/build/outputs/apk/debug/app-debug.apk ../AlarmGuard-v1.0-test.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../AlarmGuard-v1.1-test.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AlarmGuard-v1.0-test-APK
-          path: AlarmGuard-v1.0-test.apk
+          name: AlarmGuard-v1.1-test-APK
+          path: AlarmGuard-v1.1-test.apk
           if-no-files-found: error
           retention-days: 30
       - name: Upload build log
