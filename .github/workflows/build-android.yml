@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'AlarmGuard-v1.0-Android-source.zip'
+      - '.github/workflows/build-android.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +24,9 @@ jobs:
           test -f AlarmGuard-v1.0-Android-source.zip || { echo "::error::Upload AlarmGuard-v1.0-Android-source.zip to the repository root first."; exit 1; }
           unzip -q AlarmGuard-v1.0-Android-source.zip
           test -f AlarmGuard-v1.0/app/build.gradle
-      - name: Install Android SDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "build-tools;34.0.0"
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
